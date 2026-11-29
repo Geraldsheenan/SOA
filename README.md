@@ -15,26 +15,22 @@ Tampilan mengikuti `DESIGN.md` (Soft Lavender Minimalist Glassmorphism, mobile-f
 
 Kebutuhan: Node.js ≥ 22.9 dan SQLite.
 
-### 1. Backend
+Jalankan dari folder utama proyek di Git Bash:
 
 ```bash
-cd backend
 npm install
-cp .env.example .env        # isi JWT_SECRET dengan string acak
-npm run dev                 # http://localhost:3000
+cp -n backend/.env.example backend/.env
 ```
 
-Backend otomatis membuat database lokal di `backend/database/finnote.sqlite` saat dijalankan. Atur `DB_PATH` di `backend/.env` untuk menggunakan file lain.
-
-### 2. Frontend
+Isi `JWT_SECRET` di `backend/.env` dengan string acak. Lalu jalankan:
 
 ```bash
-cd frontend
-npm install
-npm run dev                 # http://localhost:5173 (request /api diteruskan ke port 3000)
+npm run dev
 ```
 
-Buka `http://localhost:5173`, klik **Mulai**, lalu daftar akun. Akun baru otomatis mendapat kategori bawaan.
+Perintah ini menjalankan API di port 3000 dan membuka FinNote di browser pada `http://localhost:5173`. Tekan **Ctrl+C** untuk menghentikan backend dan frontend. Klik **Mulai** untuk mendaftar. Akun baru otomatis mendapat kategori bawaan.
+
+Backend otomatis membuat database lokal di `backend/database/finnote.sqlite`. Atur `DB_PATH` di `backend/.env` untuk menggunakan file lain.
 
 ### Tes API
 

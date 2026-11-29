@@ -23,9 +23,11 @@ function NavLink({ item, path, variant }: { item: NavItem; path: string; variant
       <Link
         to={item.to}
         aria-current={active ? 'page' : undefined}
-        className={`flex min-h-[52px] flex-col items-center justify-center gap-0.5 rounded-control transition-colors duration-200 ${active ? 'text-primary' : 'text-ink-2 hover:text-ink'}`}
+        className={`group flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-control transition-colors duration-200 ${active ? 'text-primary-hover' : 'text-ink-2 hover:text-ink'}`}
       >
-        <Icon size={22} strokeWidth={active ? 2.1 : 1.8} aria-hidden />
+        <span className={`flex h-7 w-10 max-w-full items-center justify-center rounded-lg transition-[background-color,scale] duration-200 ease-out-soft motion-safe:group-active:scale-95 ${active ? 'bg-lavender-soft' : 'group-hover:bg-bg'}`}>
+          <Icon size={20} strokeWidth={2} aria-hidden />
+        </span>
         <span className="text-nav">{item.label}</span>
       </Link>
     );
@@ -48,7 +50,7 @@ function BottomNav({ path, onAdd }: { path: string; onAdd: () => void }) {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="glass fixed inset-x-4 z-40 mx-auto grid max-w-[520px] grid-cols-5 items-center rounded-card px-2 py-2 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] lg:hidden"
+      className="glass fixed inset-x-3 z-40 mx-auto grid max-w-[520px] grid-cols-5 items-center gap-0.5 rounded-card px-1.5 py-1.5 bottom-[calc(12px+env(safe-area-inset-bottom,0px))] sm:inset-x-4 lg:hidden"
     >
       <NavLink item={a} path={path} variant="bottom" />
       <NavLink item={b} path={path} variant="bottom" />
@@ -56,9 +58,9 @@ function BottomNav({ path, onAdd }: { path: string; onAdd: () => void }) {
         type="button"
         onClick={onAdd}
         aria-label="Tambah transaksi"
-        className="flex min-h-[52px] flex-col items-center justify-center gap-0.5 text-primary"
+        className="group flex min-h-[52px] min-w-0 flex-col items-center justify-center gap-0.5 rounded-control text-primary-hover"
       >
-        <span className="inline-flex h-9 w-12 items-center justify-center rounded-[14px] bg-primary text-white shadow-[0_8px_20px_rgba(115,85,199,0.35)] transition-transform duration-150 active:scale-95">
+        <span className="inline-flex h-8 w-11 max-w-full items-center justify-center rounded-xl bg-primary text-white shadow-soft transition-[background-color,scale] duration-200 ease-out-soft group-hover:bg-primary-hover motion-safe:group-active:scale-95">
           <Plus size={22} strokeWidth={2.2} aria-hidden />
         </span>
         <span className="text-nav">Tambah</span>
@@ -95,7 +97,7 @@ export function AppShell({ children, hideNav }: { children: ReactNode; hideNav?:
   return (
     <div className="flex min-h-dvh">
       {!hideNav && <Sidebar path={path} onAdd={openAdd} />}
-      <main className={`mx-auto w-full max-w-[1120px] flex-1 px-5 pt-6 max-[360px]:px-4 md:px-8 lg:px-10 lg:pt-10 ${hideNav ? 'pb-10' : 'pb-nav lg:pb-12'}`}>
+      <main className={`mx-auto w-full min-w-0 max-w-[1120px] flex-1 px-5 pt-6 max-[360px]:px-4 md:px-8 lg:px-10 lg:pt-10 ${hideNav ? 'pb-10' : 'pb-nav lg:pb-12'}`}>
         {children}
       </main>
       {!hideNav && <BottomNav path={path} onAdd={openAdd} />}
