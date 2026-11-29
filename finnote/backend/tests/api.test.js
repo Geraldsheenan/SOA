@@ -1,8 +1,9 @@
-// Tes integrasi API. Butuh database MySQL uji (atur di .env.test), lalu: npm test
+// Tes integrasi API dengan database SQLite di memori.
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { pool } from '../src/config/db.js';
-import { createApp } from '../src/app.js';
+process.env.DB_PATH = ':memory:';
+const { db } = await import('../src/config/db.js');
+const { createApp } = await import('../src/app.js');
 
 let server;
 let base;
@@ -35,8 +36,8 @@ before(async () => {
 });
 
 after(async () => {
-  server.close();
-  await pool.end();
+  await new Promise((resolve, reject) => server.close((err) => err ? reject(err) : resolve()));
+  db.close();
 });
 
 describe('Anggota 1 — Auth & User', () => {

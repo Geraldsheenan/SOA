@@ -30,7 +30,7 @@ router.put('/profile', async (req, res) => {
   const [taken] = await query('SELECT user_id FROM users WHERE email = ? AND user_id <> ?', [email, req.user.id]);
   if (taken) throw conflict('Email sudah dipakai akun lain.', 'EMAIL_TAKEN');
 
-  await query('UPDATE users SET name = ?, email = ? WHERE user_id = ?', [name, email, req.user.id]);
+  await query('UPDATE users SET name = ?, email = ?, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [name, email, req.user.id]);
   res.json({ data: { id: req.user.id, name, email } });
 });
 
@@ -47,7 +47,7 @@ router.put('/password', async (req, res) => {
   }
 
   await query(
-    'UPDATE users SET password_hash = ?, token_version = token_version + 1 WHERE user_id = ?',
+    'UPDATE users SET password_hash = ?, token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?',
     [await hashPassword(next), req.user.id],
   );
   // Kembalikan token baru agar perangkat ini tetap masuk

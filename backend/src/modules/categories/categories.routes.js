@@ -126,11 +126,11 @@ router.delete('/:id', async (req, res) => {
     if (target.type !== cat.type) throw badRequest({ reassign_to: 'Kategori tujuan harus berjenis sama.' });
   }
 
-  await withTransaction(async (conn) => {
+  withTransaction(() => {
     if (target) {
-      await query('UPDATE transactions SET category_id = ? WHERE category_id = ? AND user_id = ?', [target.id, id, req.user.id], conn);
+      query('UPDATE transactions SET category_id = ?, updated_at = CURRENT_TIMESTAMP WHERE category_id = ? AND user_id = ?', [target.id, id, req.user.id]);
     }
-    await query('DELETE FROM categories WHERE category_id = ? AND user_id = ?', [id, req.user.id], conn);
+    query('DELETE FROM categories WHERE category_id = ? AND user_id = ?', [id, req.user.id]);
   });
 
   res.json({

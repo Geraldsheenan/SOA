@@ -25,7 +25,7 @@ router.get('/summary', async (req, res) => {
     [req.user.id, monthRange(firstMonth).start, monthRange(lastMonth).end],
   );
 
-  // Dikelompokkan di aplikasi agar tidak bergantung pada fungsi tanggal khusus MySQL
+  // Dikelompokkan di aplikasi agar tidak bergantung pada fungsi tanggal khusus database
   const trend = Array.from({ length: TREND_MONTHS }, (_, i) => ({
     month: shiftMonth(firstMonth, i), income: 0, expense: 0,
   }));

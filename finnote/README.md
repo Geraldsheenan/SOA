@@ -6,24 +6,25 @@ Tugas kelompok SOA. Frontend dan backend dipisah dan berkomunikasi lewat REST AP
 | --- | --- |
 | Frontend | React 19 + TypeScript + Tailwind CSS v4 (Vite), ikon Lucide |
 | Backend | Node.js + Express 5 |
-| Database | MySQL 8 |
+| Database | SQLite |
 | Autentikasi | JWT (password di-hash dengan scrypt) |
 
 Tampilan mengikuti `DESIGN.md` (Soft Lavender Minimalist Glassmorphism, mobile-first).
 
 ## Menjalankan
 
-Kebutuhan: Node.js ≥ 22.9 dan MySQL 8.
+Kebutuhan: Node.js ≥ 22.9 dan SQLite.
 
 ### 1. Backend
 
 ```bash
 cd backend
 npm install
-cp .env.example .env        # isi DB_PASSWORD dan JWT_SECRET
-npm run db:init             # membuat database + tabel dari database/schema.sql
+cp .env.example .env        # isi JWT_SECRET dengan string acak
 npm run dev                 # http://localhost:3000
 ```
+
+Backend otomatis membuat database lokal di `backend/database/finnote.sqlite` saat dijalankan. Atur `DB_PATH` di `backend/.env` untuk menggunakan file lain.
 
 ### 2. Frontend
 
@@ -37,12 +38,7 @@ Buka `http://localhost:5173`, klik **Mulai**, lalu daftar akun. Akun baru otomat
 
 ### Tes API
 
-Buat database uji terpisah, lalu buat `backend/.env.test` (isinya sama seperti `.env` dengan `DB_NAME=finnote_test`):
-
-```bash
-DB_NAME=finnote_test npm run db:init
-npm test
-```
+Jalankan `npm test` dari folder `backend`. Tes menggunakan database SQLite di memori.
 
 ## Pembagian modul
 

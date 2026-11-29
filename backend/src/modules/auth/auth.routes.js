@@ -38,25 +38,23 @@ router.post('/register', async (req, res) => {
   const passwordHash = await hashPassword(password);
   let user;
   try {
-    user = await withTransaction(async (conn) => {
-      const result = await query(
+    user = withTransaction(() => {
+      const result = query(
         'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
         [name, email, passwordHash],
-        conn,
       );
       const userId = result.insertId;
       // Kategori bawaan agar pengguna baru bisa langsung mencatat transaksi
       for (const c of DEFAULT_CATEGORIES) {
-        await query(
+        query(
           'INSERT INTO categories (user_id, category_name, type, icon, color) VALUES (?, ?, ?, ?, ?)',
           [userId, c.name, c.type, c.icon, c.color],
-          conn,
         );
       }
       return { user_id: userId, name, email, token_version: 0 };
     });
   } catch (err) {
-    if (err?.code === 'ER_DUP_ENTRY') throw conflict('Email sudah terdaftar. Silakan masuk.', 'EMAIL_TAKEN');
+    if (err?.errcode === 2067) throw conflict('Email sudah terdaftar. Silakan masuk.', 'EMAIL_TAKEN');
     throw err;
   }
 
@@ -87,7 +85,7 @@ router.post('/login', async (req, res) => {
 
 // POST /api/auth/logout — mencabut semua token milik pengguna
 router.post('/logout', requireAuth, async (req, res) => {
-  await query('UPDATE users SET token_version = token_version + 1 WHERE user_id = ?', [req.user.id]);
+  await query('UPDATE users SET token_version = token_version + 1, updated_at = CURRENT_TIMESTAMP WHERE user_id = ?', [req.user.id]);
   res.json({ data: { message: 'Berhasil keluar.' } });
 });
 

@@ -1,35 +1,31 @@
-import mysql from 'mysql2/promise';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { fileURLToPath } from 'node:url';
 
-export const pool = mysql.createPool({
-  host: process.env.DB_HOST || 'localhost',
-  port: Number(process.env.DB_PORT || 3306),
-  user: process.env.DB_USER || 'root',
-  password: process.env.DB_PASSWORD || '',
-  database: process.env.DB_NAME || 'finnote',
-  connectionLimit: 10,
-  dateStrings: true, // kolom DATE dikembalikan sebagai 'YYYY-MM-DD', bukan objek Date
-  decimalNumbers: true, // hasil SUM() dikembalikan sebagai number
-  supportBigNumbers: true,
-});
+const databasePath = process.env.DB_PATH || fileURLToPath(new URL('../../database/finnote.sqlite', import.meta.url));
+export const db = new DatabaseSync(databasePath);
 
-/** Jalankan query dan kembalikan rows (SELECT) atau result (INSERT/UPDATE/DELETE). */
-export async function query(sql, params = [], conn = pool) {
-  const [result] = await conn.query(sql, params);
-  return result;
+db.exec('PRAGMA busy_timeout = 5000');
+const schema = readFileSync(new URL('../../database/schema.sql', import.meta.url), 'utf8');
+withTransaction(() => db.exec(schema));
+
+export function query(sql, params = []) {
+  const statement = db.prepare(sql);
+  if (/^SELECT\b/i.test(sql.trimStart())) return statement.all(...params);
+
+  const { lastInsertRowid, changes } = statement.run(...params);
+  return { insertId: lastInsertRowid, affectedRows: changes };
 }
 
-/** Jalankan fn di dalam satu transaksi database. */
-export async function withTransaction(fn) {
-  const conn = await pool.getConnection();
+// Callback sinkron menjaga transaksi tetap utuh pada koneksi bersama.
+export function withTransaction(fn) {
+  db.exec('BEGIN IMMEDIATE');
   try {
-    await conn.beginTransaction();
-    const result = await fn(conn);
-    await conn.commit();
+    const result = fn();
+    db.exec('COMMIT');
     return result;
   } catch (err) {
-    await conn.rollback();
+    db.exec('ROLLBACK');
     throw err;
-  } finally {
-    conn.release();
   }
 }

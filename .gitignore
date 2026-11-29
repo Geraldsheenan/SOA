@@ -18,3 +18,7 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+
+# Database lokal SQLite
+*.sqlite
+*.sqlite-*
