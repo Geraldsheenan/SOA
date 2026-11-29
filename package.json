@@ -1,17 +1,35 @@
 {
   "name": "finnote",
   "private": true,
+  "type": "module",
   "engines": {
-    "node": ">=22.13"
+    "node": "22.x"
   },
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
   "scripts": {
-    "dev": "concurrently --kill-others --success first --names api,web \"npm run dev --workspace backend\" \"npm run dev --workspace frontend -- --open --strictPort\""
+    "dev": "concurrently --kill-others --success first --names api,web \"node --watch --env-file-if-exists=.env src/server/server.js\" \"vite --open --strictPort\"",
+    "start": "node --env-file-if-exists=.env src/server/server.js",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "db:init": "node --env-file-if-exists=.env scripts/init-db.js",
+    "test": "node --test tests/api.test.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
   },
   "devDependencies": {
-    "concurrently": "9.2.1"
+    "@tailwindcss/vite": "^4.1.7",
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "9.2.1",
+    "tailwindcss": "^4.1.7",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
   }
 }

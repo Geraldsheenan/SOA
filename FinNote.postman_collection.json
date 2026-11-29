@@ -1,0 +1,384 @@
+{
+  "info": {
+    "name": "FinNote – Uji Simple REST API",
+    "description": "Jalankan seluruh koleksi secara berurutan. Setiap run membuat akun uji baru. Untuk menjaga database harian, jalankan backend terpisah dengan DB_PATH=:memory:. Ubah baseUrl bila menggunakan port lain.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "categoryId",
+      "value": ""
+    },
+    {
+      "key": "transactionId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Status ok\", () => { pm.expect(pm.response.json().data.status).to.eql(\"ok\") });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Daftar akun demo",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/register",
+        "auth": {
+          "type": "noauth"
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Pengguna Uji\",\n  \"email\": \"demo-{{$guid}}@finnote.test\",\n  \"password\": \"uji-finnote-123\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"JWT tersedia\", () => { const d = pm.response.json().data; pm.expect(d.token).to.be.a(\"string\"); pm.collectionVariables.set(\"token\", d.token); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Kategori tanpa token",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/categories?type=expense",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tambah kategori",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/categories",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Praktikum\",\n  \"type\": \"expense\",\n  \"icon\": \"ellipsis\",\n  \"color\": \"#967BE5\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Kategori tersimpan\", () => { const d = pm.response.json().data; pm.expect(d.name).to.eql(\"Praktikum\"); pm.collectionVariables.set(\"categoryId\", d.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Daftar kategori pengeluaran",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/categories?type=expense",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Kategori baru ada dalam daftar\", () => { pm.expect(pm.response.json().data.some(c => c.id === Number(pm.collectionVariables.get(\"categoryId\")) && c.type === \"expense\")).to.be.true; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tambah transaksi",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/transactions",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"expense\",\n  \"amount\": 65000,\n  \"category_id\": {{categoryId}},\n  \"date\": \"2026-11-08\",\n  \"description\": \"Makan siang\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Nominal tersimpan\", () => { const d = pm.response.json().data; pm.expect(d.amount).to.eql(65000); pm.collectionVariables.set(\"transactionId\", d.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Baca detail transaksi",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/transactions/{{transactionId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Relasi kategori benar\", () => { pm.expect(pm.response.json().data.category.id).to.eql(Number(pm.collectionVariables.get(\"categoryId\"))); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tolak nominal negatif",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/transactions",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        },
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"type\": \"expense\",\n  \"amount\": -65000,\n  \"category_id\": {{categoryId}},\n  \"date\": \"2026-11-08\",\n  \"description\": \"Uji nominal\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Validasi field nominal\", () => { pm.expect(pm.response.json().error.fields).to.have.property(\"amount\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cek saldo Beranda",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/dashboard/summary?month=2026-11",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Saldo menjadi minus Rp65.000\", () => { pm.expect(pm.response.json().data.balance).to.eql(-65000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cek laporan kategori",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/categories?month=2026-11&type=expense",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Laporan mencatat Rp65.000 pada Praktikum\", () => { const d = pm.response.json().data; pm.expect(d.total).to.eql(65000); pm.expect(d.items[0].category.name).to.eql(\"Praktikum\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ekspor CSV",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reports/export?month=2026-11",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "type": "string",
+              "value": "{{token}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"CSV memuat transaksi uji\", () => { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"text/csv\"); pm.expect(pm.response.text()).to.include(\"Makan siang\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

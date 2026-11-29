@@ -1,40 +1,45 @@
 # FinNote — Aplikasi Pencatatan Keuangan Pribadi
 
-Tugas kelompok SOA. Frontend dan backend dipisah dan berkomunikasi lewat REST API.
+Tugas kelompok SOA. Tampilan React dan REST API Express berada dalam satu proyek dan memakai domain yang sama saat dideploy ke Vercel.
 
 | Bagian | Teknologi |
 | --- | --- |
 | Frontend | React 19 + TypeScript + Tailwind CSS v4 (Vite), ikon Lucide |
 | Backend | Node.js + Express 5 |
-| Database | SQLite |
+| Database | SQLite lokal atau Turso di Vercel |
 | Autentikasi | JWT (password di-hash dengan scrypt) |
 
 Tampilan mengikuti `DESIGN.md` (Soft Lavender Minimalist Glassmorphism, mobile-first).
 
-## Menjalankan
+## Menjalankan secara lokal
 
-Kebutuhan: Node.js ≥ 22.9 dan SQLite.
-
-Jalankan dari folder utama proyek di Git Bash:
+Gunakan Node.js 22. Jalankan dari folder utama proyek di Git Bash:
 
 ```bash
-npm install
-cp -n backend/.env.example backend/.env
+npm ci
+cp -n .env.example .env
 ```
 
-Isi `JWT_SECRET` di `backend/.env` dengan string acak. Lalu jalankan:
+Isi `JWT_SECRET` di `.env` dengan string acak minimal 32 karakter, lalu jalankan:
 
 ```bash
 npm run dev
 ```
 
-Perintah ini menjalankan API di port 3000 dan membuka FinNote di browser pada `http://localhost:5173`. Tekan **Ctrl+C** untuk menghentikan backend dan frontend. Klik **Mulai** untuk mendaftar. Akun baru otomatis mendapat kategori bawaan.
+FinNote otomatis terbuka di `http://localhost:5173`. Vite meneruskan `/api` ke port 3000. Database lokal dibuat di `database/finnote.sqlite`.
 
-Backend otomatis membuat database lokal di `backend/database/finnote.sqlite`. Atur `DB_PATH` di `backend/.env` untuk menggunakan file lain.
+### Deploy ke Vercel
+
+1. Buat database Turso.
+2. Impor repositori di Vercel sebagai satu proyek. Gunakan folder utama repositori sebagai **Root Directory**, preset **Vite**, dan Node.js **22.x**.
+3. Isi **Environment Variables** dengan `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, dan `JWT_SECRET` yang acak serta tetap sama antar-deploy.
+4. Deploy, lalu buka `/api/health` dan uji pendaftaran serta pencatatan transaksi.
+
+`vercel.json` meneruskan endpoint `/api/*` ke fungsi Express dan menyajikan hasil build Vite. Skema dibuat otomatis saat fungsi pertama kali terhubung ke Turso. Database Turso baru mulai kosong. Untuk membawa data dari SQLite lokal, impor data tersebut ke Turso secara terpisah sebelum menggunakan aplikasi produksi.
 
 ### Tes API
 
-Jalankan `npm test` dari folder `backend`. Tes menggunakan database SQLite di memori.
+Jalankan `npm test` dari folder utama. Tes memakai SQLite di memori.
 
 ## Pembagian modul
 
@@ -46,11 +51,11 @@ Jalankan `npm test` dari folder `backend`. Tes menggunakan database SQLite di me
 | 4 | Category | `modules/categories` | `features/categories` |
 | 5 | Report | `modules/reports` | `features/reports` |
 
-Komponen bersama ada di `frontend/src/components` (Button, TextField, BottomSheet, TransactionRow, DonutChart, dll.). Design token ada di `frontend/src/index.css`.
+Komponen bersama ada di `src/ui/components` (Button, TextField, BottomSheet, TransactionRow, DonutChart, dll.). Design token ada di `src/ui/index.css`.
 
 ## REST API
 
-Semua endpoint kecuali register/login butuh header `Authorization: Bearer <token>`.
+Semua endpoint kecuali health, register, dan login butuh header `Authorization: Bearer <token>`.
 Respons sukses berbentuk `{ "data": ... }`, respons gagal berbentuk `{ "error": { "code", "message", "fields" } }`.
 
 | Method | Endpoint | Anggota | Keterangan |
